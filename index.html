@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>نظام إدارة كافيه - ERP</title>
+
+  <!-- ضع ملف الـ CSS الخاص بك هنا -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <style>
+    /* fallback بسيط لو styles.css غير موجود */
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial; margin:0; background:#f6f8fb; color:#111;}
+    .hidden{display:none !important;}
+    .container{max-width:1200px; margin:0 auto; padding:16px;}
+    header{background:#fff; border-bottom:1px solid #e8ecf3; position:sticky; top:0; z-index:10;}
+    .header-inner{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px;}
+    .brand{display:flex; align-items:center; gap:10px;}
+    .brand .logo{width:38px; height:38px; border-radius:12px; background:#1f6feb; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-weight:900;}
+    .brand .title{font-weight:900;}
+    .actions{display:flex; align-items:center; gap:8px;}
+    .nav{display:flex; flex-wrap:wrap; gap:8px; padding:10px 16px; border-top:1px solid #eef2f8; background:#fff;}
+    .nav-item{border:1px solid #e6ebf5; background:#fff; padding:8px 12px; border-radius:12px; cursor:pointer; font-weight:700;}
+    .nav-item.active{background:#1f6feb; color:#fff; border-color:#1f6feb;}
+    .view{display:none;}
+    .view.active{display:block;}
+    .card{background:#fff; border:1px solid #e8ecf3; border-radius:16px; padding:14px; box-shadow:0 8px 24px rgba(16,24,40,.04);}
+    .card-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:10px;}
+    h2{margin:0; font-size:16px;}
+    .muted{color:#667085;}
+    .small{font-size:12px;}
+    .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+    .grid-4{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
+    @media(max-width:980px){.grid-2,.grid-4{grid-template-columns:1fr;}}
+    .row{display:flex; gap:8px; align-items:center;}
+    .grow{flex:1;}
+    .input{border:1px solid #e6ebf5; border-radius:12px; padding:10px 12px; width:100%; background:#fff; outline:none;}
+    .input.small{max-width:160px;}
+    .btn{border:1px solid #e6ebf5; background:#fff; padding:10px 12px; border-radius:12px; cursor:pointer; font-weight:800;}
+    .btn.primary{background:#1f6feb; color:#fff; border-color:#1f6feb;}
+    .btn.danger{background:#ffe4e6; border-color:#fecdd3; color:#9f1239;}
+    .table-wrap{overflow:auto; border-radius:12px; border:1px solid #eef2f8;}
+    table{width:100%; border-collapse:collapse; background:#fff;}
+    th,td{padding:10px 12px; border-bottom:1px solid #eef2f8; text-align:right; white-space:nowrap;}
+    th{background:#f8fafc; font-size:12px; color:#475467;}
+    .pill{display:inline-block; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:800;}
+    .pill.ok{background:#dcfce7; color:#166534;}
+    .pill.warn{background:#ffedd5; color:#9a3412;}
+    .pill.bad{background:#fee2e2; color:#991b1b;}
+    .divider{height:1px; background:#eef2f8; margin:12px 0;}
+    .kpi{padding:14px;}
+    .kpi-title{font-size:12px; color:#667085; font-weight:800;}
+    .kpi-value{font-size:18px; font-weight:900; margin-top:6px;}
+    /* modal */
+    .modal{position:fixed; inset:0; background:rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; padding:20px; z-index:50;}
+    .modal-card{background:#fff; width:min(820px, 100%); border-radius:16px; border:1px solid #e8ecf3; box-shadow:0 20px 50px rgba(0,0,0,.18); overflow:hidden;}
+    .modal-head{display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid #eef2f8;}
+    .modal-title{font-weight:900;}
+    .modal-body{padding:14px;}
+    /* print */
+    #printArea{position:fixed; left:-9999px; top:-9999px;}
+    .print-sheet{width:80mm; font-family:system-ui,Arial; direction:rtl;}
+    .print-head{display:flex; justify-content:space-between; gap:10px; margin-bottom:10px;}
+    .print-table{width:100%; border-collapse:collapse;}
+    .print-table th,.print-table td{border-bottom:1px dashed #bbb; padding:6px 4px; font-size:12px;}
+    @media print{
+      body *{visibility:hidden;}
+      #printArea, #printArea *{visibility:visible;}
+      #printArea{position:fixed; left:0; top:0; width:100%;}
+    }
+    @media (max-width: 600px){
+  .container{ padding: 10px; }
+  .header-inner{ flex-direction: column; align-items: stretch; gap: 10px; }
+  .actions{ flex-wrap: wrap; justify-content: space-between; }
+  .nav{ overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+  .nav-item{ flex: 0 0 auto; }
+
+  .row{ flex-wrap: wrap; }
+  .input.small{ max-width: 100%; }
+
+  .card{ padding: 12px; border-radius: 14px; }
+  th, td{ padding: 8px 10px; font-size: 13px; }
+
+  /* اجعل أزرار العمليات أسهل للمس */
+  .btn{ padding: 12px 12px; border-radius: 14px; }
+
+  /* POS: خلي السلة والمنتجات عمود واحد */
+  .grid-2, .grid-4{ grid-template-columns: 1fr !important; }
+}
+
+  </style>
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+      
+        <div>
+          <div class="title">نظام إدارة </div>
+          <div class="muted small" id="todayDate">—</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="btnAlerts">
+          تنبيهات <span class="pill warn" id="alertsCount">0</span>
+        </button>
+
+        <!-- أزرار احتياطية قديمة/اختيارية -->
+        <button class="btn" id="btnBackup">تصدير</button>
+
+        <label class="btn" style="cursor:pointer;">
+          استيراد
+          <input id="importFile" type="file" accept="application/json" hidden />
+        </label>
+
+        <button class="btn danger" id="btnReset">إعادة ضبط</button>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+      <button class="nav-item active" data-view="dashboard">الرئيسية</button>
+      <button class="nav-item" data-view="products">المنتجات</button>
+      <button class="nav-item" data-view="inventory">المخزون</button>
+      <button class="nav-item" data-view="sales">المبيعات</button>
+      <button class="nav-item" data-view="invoices">الفواتير</button>
+      <!-- باقي الصفحات ستُضاف تلقائيًا بواسطة app.js -->
+    </nav>
+  </header>
+
+  <!-- Main -->
+  <main class="container">
+
+    <!-- Dashboard -->
+    <section class="view active" id="view-dashboard">
+      <div class="grid-4">
+        <div class="card kpi">
+          <div class="kpi-title">مبيعات اليوم</div>
+          <div class="kpi-value" id="kpiSalesToday">0</div>
+        </div>
+        <div class="card kpi">
+          <div class="kpi-title">طلبات اليوم</div>
+          <div class="kpi-value" id="kpiOrdersToday">0</div>
+        </div>
+        <div class="card kpi">
+          <div class="kpi-title">عدد المنتجات</div>
+          <div class="kpi-value" id="kpiProducts">0</div>
+        </div>
+        <div class="card kpi">
+          <div class="kpi-title">مخزون منخفض</div>
+          <div class="kpi-value" id="kpiLowStock">0</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="card-head">
+          <h2>طلبات اليوم</h2>
+          <div class="muted small">آخر 30 فاتورة اليوم</div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>رقم</th>
+                <th>العميل</th>
+                <th>الإجمالي</th>
+                <th>الحالة</th>
+                <th>الوقت</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="todayInvoicesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Products -->
+    <section class="view" id="view-products">
+      <div class="card">
+        <div class="card-head">
+          <h2>المنتجات</h2>
+          <div class="row">
+            <input id="productSearch" class="input" placeholder="بحث بالاسم/التصنيف/الباركود..." />
+            <button class="btn primary" id="btnAddProduct">+ منتج</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>الاسم</th>
+                <th>سعر</th>
+                <th>تكلفة</th>
+                <th>المتاح</th>
+                <th>حد التنبيه</th>
+                <th>تصنيف</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="productsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inventory -->
+    <section class="view" id="view-inventory">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>إضافة حركة مخزون</h2>
+            <div class="muted small">IN / OUT (سيتم منع OUT إذا المخزون غير كافٍ)</div>
+          </div>
+
+          <div class="row">
+            <select id="invProduct" class="input"></select>
+            <select id="invType" class="input small">
+              <option value="IN">توريد +</option>
+              <option value="OUT">استهلاك -</option>
+            </select>
+          </div>
+
+          <div class="row" style="margin-top:8px;">
+            <input id="invQty" class="input small" type="number" min="1" value="1" />
+            <input id="invNote" class="input grow" placeholder="ملاحظة" />
+            <button id="btnAddMovement" class="btn primary">تسجيل</button>
+          </div>
+
+          <div class="divider"></div>
+          <div class="muted" id="alertsPanel"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>حركات المخزون (Ledger)</h2>
+            <div class="muted small">آخر 250 حركة</div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>المنتج</th>
+                  <th>النوع</th>
+                  <th>الكمية</th>
+                  <th>ملاحظة</th>
+                </tr>
+              </thead>
+              <tbody id="movementsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sales (Legacy / Optional) -->
+    <section class="view" id="view-sales">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>إضافة للبيع (قديمة)</h2>
+            <div class="muted small">يمكنك استخدام POS الجديدة من القائمة أيضًا</div>
+          </div>
+
+          <div class="row">
+            <select id="saleProduct" class="input"></select>
+            <input id="saleQty" class="input small" type="number" min="1" value="1" />
+            <button id="btnAddToCart" class="btn">إضافة</button>
+          </div>
+
+          <div class="row" style="margin-top:8px;">
+            <input id="saleCustomer" class="input grow" placeholder="اسم العميل (اختياري)" />
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>المنتج</th><th>سعر</th><th>كمية</th><th>إجمالي</th><th></th></tr></thead>
+              <tbody id="cartTbody"></tbody>
+            </table>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="row">
+            <div class="grow muted">الإجمالي: <strong id="cartTotal">0</strong></div>
+            <button id="btnCreateInvoice" class="btn primary">إصدار فاتورة</button>
+            <button id="btnClearCart" class="btn danger">تفريغ</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>ملاحظات</h2>
+          </div>
+          <div class="muted">
+            - شاشة POS هي الأسرع (بحث + اختصارات + باركود).<br/>
+            - هذه الصفحة موجودة للتوافق مع التصميم القديم فقط.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Invoices list -->
+    <section class="view" id="view-invoices">
+      <div class="card">
+        <div class="card-head">
+          <h2>فواتير البيع</h2>
+          <div class="row">
+            <input id="invoiceSearch" class="input" placeholder="بحث برقم الفاتورة أو العميل..." />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>رقم</th>
+                <th>العميل</th>
+                <th>الإجمالي</th>
+                <th>التاريخ</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="invoicesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- note: Customers/Suppliers/Purchases/Returns/Reports/POS/Settings injected by app.js -->
+
+  </main>
+
+  <!-- Modal -->
+  <div class="modal hidden" id="modal">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div class="modal-title" id="modalTitle">—</div>
+        <button class="btn" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Print Area -->
+  <div id="printArea"></div>
+
+  <!-- App -->
+  <script src="app.js"></script>
+</body>
+</html>
